@@ -1,5 +1,7 @@
+const crypto = require('crypto');
 const express = require('express');
 const featureModel = require('../models/feature');
+const subscriptionModel = require('../models/subscription');
 
 const router = express.Router();
 
@@ -73,6 +75,65 @@ router.get('/features/:featureId', (req, res) => {
     return res.status(404).json({ error: 'Feature not found.' });
   }
   return res.json(feature);
+});
+
+function buildBillingState(feature, activeSubscription) {
+  if (activeSubscription) {
+    return {
+      featureId: feature.featureId,
+      displayName: feature.displayName,
+      price: feature.price,
+      status: 'active',
+      activatedAt: activeSubscription.activatedAt,
+    };
+  }
+  return {
+    featureId: feature.featureId,
+    displayName: feature.displayName,
+    price: feature.price,
+    status: 'inactive',
+    activatedAt: null,
+  };
+}
+
+router.get('/billing/:featureId/state', (req, res) => {
+  const feature = featureModel.get(req.params.featureId);
+  if (!feature) {
+    return res.status(404).json({ error: 'Feature not found.' });
+  }
+
+  const activeSubscription = subscriptionModel.findActiveForOrgAndFeature(req.auth.org.orgId, feature.featureId);
+  const state = buildBillingState(feature, activeSubscription);
+
+  if (wantsHtml(req)) {
+    return res.render('billing/state', { auth: req.auth, state });
+  }
+  return res.json(state);
+});
+
+router.post('/billing/:featureId/activate', (req, res) => {
+  const feature = featureModel.get(req.params.featureId);
+  if (!feature) {
+    return res.status(404).json({ error: 'Feature not found.' });
+  }
+
+  const orgId = req.auth.org.orgId;
+  let activeSubscription = subscriptionModel.findActiveForOrgAndFeature(orgId, feature.featureId);
+
+  if (!activeSubscription) {
+    activeSubscription = subscriptionModel.create({
+      subscriptionId: `sub_${crypto.randomUUID()}`,
+      featureId: feature.featureId,
+      orgId,
+      status: 'active',
+      activatedAt: new Date().toISOString(),
+    });
+  }
+
+  if (wantsHtml(req)) {
+    return res.redirect(303, `/billing/${feature.featureId}/state`);
+  }
+  return res.status(201).json(buildBillingState(feature, activeSubscription));
 });
 
 module.exports = router;
