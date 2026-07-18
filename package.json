@@ -1,0 +1,20 @@
+{
+  "name": "billingbuilder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Smoke-test slice for feature gating and billing activation.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node src/db/migrate.js",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.0"
+  }
+}

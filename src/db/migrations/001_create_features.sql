@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS features (
+  featureId TEXT PRIMARY KEY,
+  displayName TEXT NOT NULL,
+  price NUMERIC NOT NULL
+);
