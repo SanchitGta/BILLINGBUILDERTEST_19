@@ -18,6 +18,7 @@
 
     <% if (created) { %>
       <p>Feature "<%= created.featureId %>" was created.</p>
+      <p><a href="/billing/<%= created.featureId %>/state">View billing page</a></p>
     <% } %>
 
     <form method="POST" action="/features">
