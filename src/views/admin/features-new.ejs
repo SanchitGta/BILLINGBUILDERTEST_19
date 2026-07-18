@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>BillingBuilder — New Feature</title>
+</head>
+<body>
+  <header>
+    <h1>BillingBuilder</h1>
+    <p>Signed in as <%= auth.user.name %> (<%= auth.org.name %>)</p>
+  </header>
+  <main>
+    <h2>Create Feature</h2>
+
+    <% if (error) { %>
+      <p role="alert"><%= error %></p>
+    <% } %>
+
+    <% if (created) { %>
+      <p>Feature "<%= created.featureId %>" was created.</p>
+    <% } %>
+
+    <form method="POST" action="/features">
+      <label>
+        Feature ID
+        <input type="text" name="featureId" value="<%= values.featureId || '' %>" placeholder="advanced-reports" required />
+      </label>
+      <label>
+        Display Name
+        <input type="text" name="displayName" value="<%= values.displayName || '' %>" required />
+      </label>
+      <label>
+        Price
+        <input type="number" name="price" step="0.01" min="0" value="<%= values.price || '' %>" required />
+      </label>
+      <button type="submit">Save</button>
+    </form>
+  </main>
+</body>
+</html>
